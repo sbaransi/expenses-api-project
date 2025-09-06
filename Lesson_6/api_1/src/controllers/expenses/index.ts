@@ -45,6 +45,22 @@ router.get(
     }
 );
 
+router.get("/stats", async (req, res) => {
+  try {
+    const conn = await getConnection();
+    const [rows] = await conn.execute(`
+      SELECT category, SUM(amount) AS total_amount
+      FROM northwind.expenses
+      GROUP BY category
+      HAVING total_amount > 1000
+      ORDER BY total_amount DESC
+    `);
+    res.json({ data: rows });
+  } catch (error) {
+    res.status(500).json({ message: "Expenses stats error" });
+  }
+});
+
 router.get("/dates", async (req, res, next) => {
     try {
         const from = req.query.from as string;
@@ -68,6 +84,32 @@ router.get("/dates", async (req, res, next) => {
         res.json({ message: `there was an error ${error}` });
         return res.status(500).json({ message: "Expenses Error" });
     }
+});
+
+router.get(
+  "/",
+  validateAutMiddleware(["admin", "configurator", "owner", "viewer"]),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const conn = await getConnection();
+      const [rows] = await conn.execute(
+        "SELECT DISTINCT(category) AS category FROM expenses"
+      );
+      await conn.end();
+      res.json({ data: rows });
+    } catch (error) {
+      console.error("Distinct categories error:", error);
+      res.status(500).json({ message: "Error fetching categories" });
+    }
+  }
+);
+
+router.delete("/:id", validateAutMiddleware(["admin"]), async (req, res) => {
+  const { id } = req.params;
+  const conn = await getConnection();
+  await conn.execute("DELETE FROM expenses WHERE id = ?", [id]);
+  await conn.end();
+  res.json({ success: true });
 });
 
 router.post(

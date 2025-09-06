@@ -13,6 +13,8 @@ const expenses_1 = __importDefault(require("./controllers/expenses"));
 const user_1 = __importDefault(require("./controllers/user"));
 const govIlData_1 = __importDefault(require("./controllers/govIlData"));
 const uploader_1 = __importDefault(require("./controllers/uploader"));
+const orders_1 = __importDefault(require("./controllers/orders"));
+const getCategories_1 = __importDefault(require("./controllers/expenses/getCategories"));
 const path_1 = __importDefault(require("path"));
 const httpStatus_1 = require("./enum/httpStatus");
 const authorizationMiddleware_1 = __importDefault(require("./middleware/authorizationMiddleware"));
@@ -45,6 +47,8 @@ app.use("/uploader", uploader_1.default);
 app.use(authorizationMiddleware_1.default); // all the routers below protected!!!
 app.use("/api/expenses", expenses_1.default);
 app.use("/api/user", user_1.default);
+app.use("/api/orders", orders_1.default);
+app.use("/api/expenses/categories", getCategories_1.default);
 app.use((error, req, res, next) => {
     logger_1.default.error(`${error.message} reqeustId: ${req.requestId}`);
     switch (error.message) {

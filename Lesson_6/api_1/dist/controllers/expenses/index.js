@@ -48,6 +48,22 @@ router.get("/categories", (0, authorizations_1.validateAutMiddleware)(["configur
         return res.status(500).json({ message: "Expenses Error" });
     }
 }));
+router.get("/stats", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const conn = yield (0, db_1.default)();
+        const [rows] = yield conn.execute(`
+      SELECT category, SUM(amount) AS total_amount
+      FROM northwind.expenses
+      GROUP BY category
+      HAVING total_amount > 1000
+      ORDER BY total_amount DESC
+    `);
+        res.json({ data: rows });
+    }
+    catch (error) {
+        res.status(500).json({ message: "Expenses stats error" });
+    }
+}));
 router.get("/dates", (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const from = req.query.from;
@@ -69,6 +85,25 @@ router.get("/dates", (req, res, next) => __awaiter(void 0, void 0, void 0, funct
         res.json({ message: `there was an error ${error}` });
         return res.status(500).json({ message: "Expenses Error" });
     }
+}));
+router.get("/", (0, authorizations_1.validateAutMiddleware)(["admin", "configurator", "owner", "viewer"]), (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const conn = yield (0, db_1.default)();
+        const [rows] = yield conn.execute("SELECT DISTINCT(category) AS category FROM expenses");
+        yield conn.end();
+        res.json({ data: rows });
+    }
+    catch (error) {
+        console.error("Distinct categories error:", error);
+        res.status(500).json({ message: "Error fetching categories" });
+    }
+}));
+router.delete("/:id", (0, authorizations_1.validateAutMiddleware)(["admin"]), (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const conn = yield (0, db_1.default)();
+    yield conn.execute("DELETE FROM expenses WHERE id = ?", [id]);
+    yield conn.end();
+    res.json({ success: true });
 }));
 router.post("/expenses", (0, authorizations_1.validateAutMiddleware)(["admin", "configurator", "owner"]), (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     console.log("Start FN  /expenses");

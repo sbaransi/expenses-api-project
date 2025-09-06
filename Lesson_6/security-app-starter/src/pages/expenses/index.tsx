@@ -5,6 +5,7 @@ import { RolesWrapper } from "@/components/RolesWrapper";
 import DataTable from "./dataTable";
 import { Button } from "@mui/material";
 import AddExpenseModal from "./expenseModal";
+import CategoriesDropdown from "@/components/CategoriesDropdown"; // <-- Add this import
 
 function formatDateInput(d: Date) {
     return d.toISOString().slice(0, 10);
@@ -24,6 +25,7 @@ export default function Expenses() {
     const [expenses, setExpenses] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [role, setRole] = useState<string>("");
+    const [selectedCategory, setSelectedCategory] = useState(""); // <-- Add this state
 
     async function load() {
         setLoading(true);
@@ -33,7 +35,11 @@ export default function Expenses() {
                 from: "2025-05-25 09:08:04",
                 to: "2026-08-22 12:39:23",
             });
-            const sortedData = res.sort(
+            // Filter by category if selected
+            const filtered = selectedCategory
+                ? res.filter((exp: any) => exp.category === selectedCategory)
+                : res;
+            const sortedData = filtered.sort(
                 // @ts-ignore
                 (a, b) => new Date(b.date) - new Date(a.date)
             );
@@ -57,12 +63,16 @@ export default function Expenses() {
     useEffect(() => {
         load();
         // getUserDetails();
-    }, []);
+    }, [selectedCategory]); // <-- Reload when category changes
 
     return (
         <section className="card">
             <div className="card-header">
                 <h2>Expenses</h2>
+                <CategoriesDropdown
+                    value={selectedCategory}
+                    onChange={e => setSelectedCategory(e.target.value)}
+                />
                 {/* support multiple roles per component  */}
                 <RolesWrapper roles={["admin"]}>
                     <Button variant="contained" onClick={() => setModalOpen(true)}>
@@ -70,8 +80,6 @@ export default function Expenses() {
                     </Button>
                 </RolesWrapper>
                 <div>
-
-
                     <AddExpenseModal
                         open={modalOpen}
                         handleClose={() => setModalOpen(false)}

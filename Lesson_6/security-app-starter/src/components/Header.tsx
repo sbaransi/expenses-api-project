@@ -1,12 +1,14 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { isAuthenticated, logout } from "../services/auth";
-import { useEmail } from "@/context/roles.context";
+import { useEmail, useRole } from "@/context/roles.context";
 
 export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const authed = isAuthenticated();
   const email = useEmail();
+  const role = useRole(); // Add this hook to get the user's role
+
   const onLogout = () => {
     logout();
     navigate("/login");
@@ -20,27 +22,39 @@ export default function Header() {
           Optimize<span className="accent">Security</span>
         </span>
       </div>
-
       <nav className="nav">
-        <Link to="/user"> {email ? email.split("@")?.[0] : ""}</Link>
-        <Link
-          className={location.pathname === "/data" ? "active" : ""}
-          to="/data"
-        >
+        <Link to="/user">
+          {email ? email.split("@")?.[0] : ""}
+          {role ? ` (${role})` : ""}
+        </Link>
+              <Link className={location.pathname === "/data" ? "active" : ""} to="/data">
           Data
         </Link>
+        {authed && (
+          <Link className={location.pathname === "/expenses" ? "active" : ""} to="/expenses">
+            Expenses
+          </Link>
+        )}
+
+        {authed && (
+          <Link className={location.pathname === "/statistics" ? "active" : ""} to="/statistics">
+            Statistics
+          </Link>
+        )}
+
+         {authed && (
+          <Link className={location.pathname === "/orders" ? "active" : ""} to="/orders">
+            Orders
+          </Link>
+        )}
+
+
         {!authed && (
           <>
-            <Link
-              className={location.pathname === "/login" ? "active" : ""}
-              to="/login"
-            >
+            <Link className={location.pathname === "/login" ? "active" : ""} to="/login">
               Login
             </Link>
-            <Link
-              className={location.pathname === "/register" ? "active" : ""}
-              to="/register"
-            >
+            <Link className={location.pathname === "/register" ? "active" : ""} to="/register">
               Register
             </Link>
           </>

@@ -18,13 +18,19 @@ const db_1 = __importDefault(require("../../db"));
 function register(user) {
     return __awaiter(this, void 0, void 0, function* () {
         const params = [user.userName, user.password, user.age, user.phone];
-        const result = yield (yield (0, db_1.default)()).execute(getRegisterQuery(), params);
-        console.log(result);
-        // @ts-ignore 
-        if (result[0].insertId)
+        const conn = yield (0, db_1.default)();
+        const result = yield conn.execute(getRegisterQuery(), params);
+        // @ts-ignore
+        const insertId = result[0].insertId;
+        if (insertId) {
+            // Insert default role for new user
+            yield conn.execute("INSERT INTO users_roles (user_id, role) VALUES (?, ?)", [insertId, "viewer"] // You can change "viewer" to another default role if needed
+            );
             return true;
-        else
+        }
+        else {
             return false;
+        }
     });
 }
 const getRegisterQuery = () => {

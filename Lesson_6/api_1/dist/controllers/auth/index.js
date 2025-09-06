@@ -118,8 +118,8 @@ router.post("/login", authInputValidation, (req, res, next) => __awaiter(void 0,
 }));
 router.post("/register", authInputValidation, (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { userName, password, phone, age } = req.body;
-        const result = yield (0, registrationHandler_1.register)({ userName, password, phone, age });
+        const { userName, password, age, phone } = req.body;
+        const result = yield (0, registrationHandler_1.register)({ userName, password, age, phone });
         if (result) {
             return res.json({ message: "User Registered in successfully" });
         }

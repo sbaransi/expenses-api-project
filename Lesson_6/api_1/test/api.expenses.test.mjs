@@ -152,7 +152,80 @@ describe("Test Expenses API", () => {
         const sqlCleanup = `DELETE FROM northwind.expenses where id = ?`;
         await dbConnection.execute(sqlCleanup, [insertedId]);
     });
+    it("DELETE /api/expenses/:id - should delete an expense", async () => {
+        // First create an expense to delete
+        const sql = `
+            INSERT INTO expenses (amount, date, category, description)
+            VALUES (?, ?, ?, ?)
+        `;
+        const amount = (Math.random() * 500).toFixed(2);
+        const expenseDate = dateMonthsAgo(1);
+        const category = `Test Delete Category ${Date.now()}`;
+        const description = `Test delete expense ${Date.now()}`;
+
+        const [result] = await dbConnection.execute(sql, [
+            amount,
+            expenseDate,
+            category,
+            description,
+        ]);
+
+        const expenseId = result.insertId;
+
+        // Now delete the expense via API
+        const res = await axios.delete(`${BASE_URL}/${expenseId}`, {
+            headers: { Authorization: createToken("admin") }
+        });
+
+        expect(res.status).to.equal(200);
+        expect(res.data.success).to.equal(true);
+
+        // Verify the expense was actually deleted from database
+        const [rows] = await dbConnection.execute(
+            `SELECT * FROM expenses WHERE id = ?`,
+            [expenseId]
+        );
+        expect(rows.length).to.equal(0);
+    });
+
+    it("DELETE /api/expenses/:id - should fail with non-admin role", async () => {
+        // First create an expense to attempt deletion
+        const sql = `
+            INSERT INTO expenses (amount, date, category, description)
+            VALUES (?, ?, ?, ?)
+        `;
+        const amount = (Math.random() * 500).toFixed(2);
+        const expenseDate = dateMonthsAgo(1);
+        const category = `Test Delete Category ${Date.now()}`;
+        const description = `Test delete expense ${Date.now()}`;
+
+        const [result] = await dbConnection.execute(sql, [
+            amount,
+            expenseDate,
+            category,
+            description,
+        ]);
+
+        const expenseId = result.insertId;
+
+        try {
+            // Try to delete with viewer role (should fail)
+            await axios.delete(`${BASE_URL}/${expenseId}`, {
+                headers: { Authorization: createToken("viewer") }
+            });
+            expect(1).to.equal(2); // Should not reach here
+        } catch (error) {
+            expect(error.response.status).to.equal(403);
+        }
+
+        // Cleanup - delete the expense since the API call failed
+        const sqlCleanup = `DELETE FROM northwind.expenses where id = ?`;
+        await dbConnection.execute(sqlCleanup, [expenseId]);
+    });
 });
+
+
+
 
 function randomDateBetweenTwoAndOneMonthAgo() {
     const now = new Date();

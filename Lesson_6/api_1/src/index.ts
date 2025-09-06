@@ -8,6 +8,8 @@ import expensesRouter from "./controllers/expenses";
 import userRouter from "./controllers/user";
 import govILRouter from "./controllers/govIlData";
 import uploaderRouter from "./controllers/uploader";
+import ordersRouter from "./controllers/orders";
+import categoriesRouter from "./controllers/expenses/getCategories";
 import path from "path";
 import { ERRORS } from "./enum/httpStatus";
 import authorizationMiddleware, {
@@ -50,6 +52,8 @@ app.use("/uploader", uploaderRouter);
 app.use(authorizationMiddleware); // all the routers below protected!!!
 app.use("/api/expenses", expensesRouter);
 app.use("/api/user", userRouter);
+app.use("/api/orders", ordersRouter);
+app.use("/api/expenses/categories", categoriesRouter);
 
 app.use((error: any, req: Request, res: Response, next: NextFunction) => {
   logger.error(`${error.message} reqeustId: ${(req as ReqLocal).requestId}`);

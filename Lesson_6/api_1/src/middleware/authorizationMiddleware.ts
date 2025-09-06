@@ -12,8 +12,8 @@ export interface ReqLocal extends Request {
     userData: {
         isAdmin: boolean;
         userName: string;
-        role: roles
-        userId: number
+        role: roles;
+        userId: number;
     };
 }
 
@@ -23,17 +23,20 @@ export default function authorizationMiddleware(
     res: Response,
     next: NextFunction
 ) {
-    const token = req.headers["authorization"];
+    let token = req.headers["authorization"];
     if (token) {
+        // Remove "Bearer " prefix if present
+        if (typeof token === "string" && token.startsWith("Bearer ")) {
+            token = token.slice(7);
+        }
         jwt.verify(
             token,
             process.env.SECRET as string,
             function (err: any, data: any) {
                 if (err) {
-                    logger.error({ message: "Token is not valid!" })
+                    logger.error({ message: "Token is not valid!" });
                     return next(new Error(ERRORS.UNAUTH));
-                }
-                else {
+                } else {
                     const { isAdmin, userName, role, userId } = data;
                     (req as ReqLocal).userData = { isAdmin, userName, role, userId };
                     return next();
@@ -41,7 +44,7 @@ export default function authorizationMiddleware(
             }
         );
     } else {
-        logger.error({ message: "Token not provided!" })
+        logger.error({ message: "Token not provided!" });
         return next(new Error(ERRORS.UNAUTH));
     }
 }

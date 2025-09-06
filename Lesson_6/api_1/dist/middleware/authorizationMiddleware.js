@@ -11,8 +11,12 @@ const httpStatus_1 = require("../enum/httpStatus");
 dotenv_1.default.config();
 // Example of token api validation, not production
 function authorizationMiddleware(req, res, next) {
-    const token = req.headers["authorization"];
+    let token = req.headers["authorization"];
     if (token) {
+        // Remove "Bearer " prefix if present
+        if (typeof token === "string" && token.startsWith("Bearer ")) {
+            token = token.slice(7);
+        }
         jsonwebtoken_1.default.verify(token, process.env.SECRET, function (err, data) {
             if (err) {
                 logger_1.default.error({ message: "Token is not valid!" });

@@ -11,12 +11,10 @@ import axios from 'axios';
 import { createExpense } from '@/services/expenses.api';
 import dayjs, { Dayjs } from 'dayjs';
 
-import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { format } from 'date-fns';
-
 
 const modalStyle = {
     position: 'absolute',
@@ -30,13 +28,10 @@ const modalStyle = {
     borderRadius: 2
 };
 
-
 export function BasicDateTimePicker({ onChange }: { onChange: any }) {
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <DemoContainer components={['DateTimePicker']}>
-                <DateTimePicker label="Basic date time picker" onChange={onChange} />
-            </DemoContainer>
+            <DateTimePicker label="Basic date time picker" onChange={onChange} />
         </LocalizationProvider>
     );
 }
@@ -50,7 +45,7 @@ export default function AddExpenseModal({ open, handleClose, onSuccess }: { open
     });
 
     const [dateTime, setDateTime] = useState("");
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e: any) => {
@@ -104,21 +99,12 @@ export default function AddExpenseModal({ open, handleClose, onSuccess }: { open
                     margin="normal"
                 />
                 <BasicDateTimePicker onChange={(e: any) => {
-                    const currentDate = e.$d
-                    const adaptedDateTime = format(currentDate, "yyyy-MM-dd hh:mm:ss")
-                    setDateTime(adaptedDateTime)
-
+                    const currentDate = e?.$d;
+                    if (currentDate) {
+                        const adaptedDateTime = format(currentDate, "yyyy-MM-dd HH:mm:ss");
+                        setDateTime(adaptedDateTime);
+                    }
                 }} />
-                {/* <TextField
-                    label="Date"
-                    name="date"
-                    type="datetime"
-                    value={formData.date}
-                    onChange={handleChange}
-                    fullWidth
-                    margin="normal"
-                    InputLabelProps={{ shrink: true }}
-                /> */}
 
                 <TextField
                     label="Description"

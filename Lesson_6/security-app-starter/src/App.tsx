@@ -8,6 +8,7 @@ import Expenses from "./pages/expenses";
 import { RolesProvider } from "./context/roles.context";
 import MainLayout from "./components/MainLayout";
 
+
 export default function App() {
   return (
     <div className="app">
@@ -15,14 +16,16 @@ export default function App() {
         {/* Public routes - outside provider */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-
+    
+        
         {/* All other routes - wrapped with provider + header */}
         <Route path="/*" element={<MainLayout />} />
-      </Routes>
+        </Routes>
+      {/* </Routes> */}
       {/* <Header />
       <RolesProvider>
         <main className="container">
-          <Routes>
+          <Routes>  
             <Route path="/" element={<Navigate to="/data" replace />} />
             <Route
               path="/data"

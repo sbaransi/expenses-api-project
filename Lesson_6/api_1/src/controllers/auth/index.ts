@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 import { register } from "./registrationHandler";
 import { getUserRole } from "./getUserRole";
+import { email } from "zod/v4/core/regexes.cjs";
 dotenv.config();
 const router = express.Router();
 
@@ -79,8 +80,8 @@ router.post("/login", authInputValidation, async (req, res, next) => {
 
 router.post("/register", authInputValidation, async (req, res, next) => {
     try {
-        const { userName, password, phone, age } = req.body;
-        const result = await register({ userName, password, phone, age });
+        const { userName, password, age, phone } = req.body;
+        const result = await register({ userName, password, age, phone });
         if (result) {
             return res.json({ message: "User Registered in successfully" });
         } else throw new Error("user already exist");

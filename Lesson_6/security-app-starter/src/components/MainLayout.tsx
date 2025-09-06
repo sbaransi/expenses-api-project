@@ -4,6 +4,8 @@ import Header from "./Header";
 import ProtectedRoute from "./ProtectedRoute";
 import Data from "@/pages/Data";
 import Expenses from "@/pages/expenses";
+import Statistics from "@/pages/statistics/Statistics";
+import Orders from "@/pages/orders/Orders";
 
 export default function MainLayout() {
   return (
@@ -25,6 +27,22 @@ export default function MainLayout() {
             element={
               <ProtectedRoute>
                 <Expenses />
+              </ProtectedRoute>
+            }
+          />
+                <Route
+            path="/orders"
+            element={
+              <ProtectedRoute>
+                <Orders />
+              </ProtectedRoute>
+            }
+          />
+            <Route
+            path="/statistics"
+            element={
+              <ProtectedRoute>
+                <Statistics />
               </ProtectedRoute>
             }
           />

@@ -1,4 +1,5 @@
 import { getUserDetailsApi } from "@/services/user.api";
+import { isAuthenticated } from "@/services/auth";
 import React, {
   createContext,
   useContext,
@@ -15,6 +16,7 @@ type RolesContextValue = {
   isLoading: boolean;
   error: string | null;
   hasRole: (role: Array<Role>) => boolean;
+  currentUserSingleRole: string;
 };
 
 const RolesContext = createContext<RolesContextValue | undefined>(undefined);
@@ -30,6 +32,12 @@ export const RolesProvider: React.FC<Props> = ({ children }) => {
 
   useEffect(() => {
     async function getUserDetails() {
+      if (!isAuthenticated()) {
+        setIsLoading(false);
+        setCurrentUserSingleRole("");
+        setUserEmail("");
+        return;
+      }
       try {
         setIsLoading(true);
         setError(null);
@@ -38,6 +46,8 @@ export const RolesProvider: React.FC<Props> = ({ children }) => {
         setUserEmail(res.email);
       } catch (e: any) {
         setError(e.message);
+        setCurrentUserSingleRole("");
+        setUserEmail("");
       } finally {
         setIsLoading(false);
       }
@@ -53,6 +63,7 @@ export const RolesProvider: React.FC<Props> = ({ children }) => {
     error,
     hasRole: (roles) =>
       Array.isArray(roles) && roles.includes(currentUserSingleRole),
+    currentUserSingleRole,
   };
 
   return (
@@ -66,8 +77,14 @@ export function useRoles() {
   return ctx;
 }
 
+export function useRole() {
+  const ctx = useContext(RolesContext);
+  if (!ctx) throw new Error("useRole must be used inside <RolesProvider>");
+  return ctx.currentUserSingleRole;
+}
+
 export function useEmail() {
   const ctx = useContext(RolesContext);
-  if (!ctx) throw new Error("useRoles must be used inside <RolesProvider>");
-  return ctx.email;
+  if (!ctx) throw new Error("useEmail must be used inside <RolesProvider>"); 
+   return ctx.email;
 }

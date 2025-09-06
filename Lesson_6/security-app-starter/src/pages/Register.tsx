@@ -5,6 +5,8 @@ import { register as registerUser } from "../services/auth";
 export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [age, setAge] = useState("");
+  const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
@@ -12,7 +14,12 @@ export default function Register() {
     e.preventDefault();
     setError(null);
     try {
-      await registerUser({ email, password });
+      await registerUser({
+        userName: email,
+        password,
+        age: Number(age),
+        phone,
+      });
       navigate("/login");
     } catch (err: any) {
       setError(err?.message ?? "Registration failed");
@@ -26,31 +33,27 @@ export default function Register() {
         <form className="form" onSubmit={onSubmit}>
           <label>
             Email
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} required />
           </label>
           <label>
             Password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+          </label>
+          <label>
+            Age
+            <input type="number" value={age} onChange={e => setAge(e.target.value)} required />
+          </label>
+          <label>
+            Phone
+            <input type="text" value={phone} onChange={e => setPhone(e.target.value)} required />
           </label>
           {error && <div className="error">{error}</div>}
-          <button className="btn" type="submit">
-            Create Account
-          </button>
+          <button className="btn" type="submit">Create Account</button>
         </form>
         <p className="muted">
           Already have an account? <Link to="/login">Login</Link>
         </p>
       </section>
-    </div>
+          </div>
   );
 }
